@@ -10,6 +10,8 @@
 // @icon         data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==
 // @grant        none
 // ==/UserScript==
+
+const _1s = 1000, _1m = 60 * _1s, _1h = 60 * _1m, _1d = 24 * _1h, _1w = 7 * _1d;
 const [_, id, trans, name] = gE('.nameSingle').innerHTML.match(/href="\/subject\/(.*)" title="(.*)" property.*>(.*)<\/a>/);
 const start = Array.from(gE('#infobox li', 'all')).find(info=> gE('span', info).innerHTML.includes('开始: '))?.lastChild.textContent.split(/年|月|日|-/) ?? [];
 const os = Array.from(gE('#infobox li', 'all')).find(info=> gE('span', info).innerHTML.includes('官方网站: '));
@@ -92,7 +94,7 @@ document.addEventListener('keydown', e => {
       }
       return;
     }
-    setTimeout(onEdit, 1000);
+    setTimeout(onEdit, _1s);
   }
 
   function onSave(isDroped=false){
@@ -101,6 +103,6 @@ document.addEventListener('keydown', e => {
       saveBtn.click();
       return;
     }
-    setTimeout(onSave, 1000);
+    setTimeout(onSave, _1s);
   }
 }, false);
