@@ -10,6 +10,7 @@
 // @grant        unsafeWindow
 // ==/UserScript==
 
+const _1s = 1000, _1m = 60 * _1s, _1h = 60 * _1m, _1d = 24 * _1h, _1w = 7 * _1d;
 function $doc(h) {const d=document.implementation.createHTMLDocument('');d.documentElement.innerHTML=h;return d;}
 function $qs(q,d) {return (d||document).querySelector(q);}
 function $qsa(q,d) {return Array.from((d||document).querySelectorAll(q));}
