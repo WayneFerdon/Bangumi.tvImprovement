@@ -12,6 +12,7 @@
 // @grant        none
 // ==/UserScript==
 
+const _1s = 1000, _1m = 60 * _1s, _1h = 60 * _1m, _1d = 24 * _1h, _1w = 7 * _1d;
 function gE(ele, mode, parent) { // 获取元素
   if (typeof ele === 'object') return ele;
   if (mode === undefined && parent === undefined) return (isNaN(ele * 1)) ? document.querySelector(ele) : document.getElementById(ele);
@@ -31,7 +32,7 @@ function checkLoadingDone(){
     }
   }
   if(!loaded) {
-    setTimeout(checkLoadingDone, 1000);
+    setTimeout(checkLoadingDone, _1s);
     return;
   }
   if (window.location.href.includes('list')) return;
@@ -49,5 +50,5 @@ function aotuLoadAll(){
     btns[1].click();
     return;
   }
-  setTimeout(aotuLoadAll, 1000)
+  setTimeout(aotuLoadAll, _1s)
 }
