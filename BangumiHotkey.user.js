@@ -12,32 +12,6 @@
 // ==/UserScript==
 
 const _1s = 1000, _1m = 60 * _1s, _1h = 60 * _1m, _1d = 24 * _1h, _1w = 7 * _1d;
-const [_, id, trans, name] = gE('.nameSingle').innerHTML.match(/href="\/subject\/(.*)" title="(.*)" property.*>(.*)<\/a>/);
-const start = Array.from(gE('#infobox li', 'all')).find(info=> gE('span', info).innerHTML.includes('开始: '))?.lastChild.textContent.split(/年|月|日|-/) ?? [];
-const os = Array.from(gE('#infobox li', 'all')).find(info=> gE('span', info).innerHTML.includes('官方网站: '));
-console.log(start)
-const infoDisplay = cE('a');
-infoDisplay.href = gE('a', os).href;
-const y = padNumber(start[0] ?? 0);
-const md = `${padNumber(start[1]??0)}${padNumber(start[2]??0)}`;
-let eps = 0;
-for (const ep of gE('.prg_list li', 'all')) {
-  if (ep.classList.contains('subtitle')) break;
-  eps++;
-}
-infoDisplay.innerHTML = [id, name, trans, y, md, eps];
-gE('.nameSingle').appendChild(cE('br'));
-gE('.nameSingle').appendChild(infoDisplay);
-
-function padNumber(num, fill=2) {
-    let len = ('' + num).length;
-    if (fill > len) {
-        num = Array(fill - len + 1 || 0).join("0") + num;
-    } else {
-      num = num[len-2] + num[len-1]
-    }
-    return num;
-}
 
 function gE(ele, mode, parent) { // 获取元素
   if (typeof ele === 'object') return ele;
