@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BangumiHotkey
 // @namespace    http://tampermonkey.net/
-// @version      2026.10.12
+// @version      2026.10.13
 // @downloadURL https://github.com/WayneFerdon/Bangumi.tvImprovement/raw/refs/heads/main/BangumiHotkey.user.js
 // @updateURL https://github.com/WayneFerdon/Bangumi.tvImprovement/raw/refs/heads/main/BangumiHotkey.user.js
 // @description  try to take over the world!
@@ -25,8 +25,15 @@ function cE(name) { // 创建元素
 }
 
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
+  // Ctrl+Q：执行抛弃流程后关闭当前标签页
+  const closeAfter = e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && e.keyCode === 81;
+  if ((e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) && !closeAfter) return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (closeAfter) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
   const keyCode = e.keyCode;
   const secTab = gE('.secTab');
   if(secTab) {
@@ -41,15 +48,15 @@ document.addEventListener('keydown', e => {
     for (let [key, ui] of handlers) {
       if (key === -1 || keyCode!==key) continue;
       gE(ui).click();
-      onSave();
+      onSave(closeAfter);
       return;
     }
   } else {
     gE('#modifyCollect').click();
-    onEdit();
+    onEdit(closeAfter);
   }
 
-  function onEdit(){
+  function onEdit(closeAfter){
     const inputs = gE('.collectType>label>input', 'all');
     if(inputs.length){
       const [wish, collect, watching, onhold, dropped] = inputs;
@@ -63,20 +70,47 @@ document.addEventListener('keydown', e => {
       for (let [key, ui] of handlers) {
         if (key === -1 || keyCode!==key) continue;
         gE(ui).click();
-        onSave();
+        onSave(closeAfter);
         return;
       }
       return;
     }
-    setTimeout(onEdit, _1s);
+    setTimeout(() => onEdit(closeAfter), _1s);
   }
 
-  function onSave(isDroped=false){
+  function onSave(closeAfter=false){
     const saveBtn = gE('.clearit>#submitBtnO>.inputBtn');
     if(saveBtn) {
+      if (closeAfter) {
+        const form = gE('#collectBoxForm');
+        if (form) {
+          // 确保 interest 为 dropped
+          const droppedRadio = gE('#dropped');
+          if (droppedRadio) droppedRadio.checked = true;
+
+          // 用 fetch 提交，避免页面跳转导致标签页无法关闭
+          const params = new URLSearchParams(new FormData(form));
+          if (!params.has('update')) params.append('update', saveBtn.value || '保存');
+
+          fetch(form.action, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            body: params,
+            credentials: 'same-origin',
+          }).then(() => {
+            window.close();
+            // 若浏览器阻止关闭标签页，则刷新以显示最新状态
+            setTimeout(() => location.reload(), 500);
+          }).catch(() => {
+            // 提交失败则回退到正常保存流程
+            saveBtn.click();
+          });
+          return;
+        }
+      }
       saveBtn.click();
       return;
     }
-    setTimeout(onSave, _1s);
+    setTimeout(() => onSave(closeAfter), _1s);
   }
 }, false);
