@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BGMautoloadallandhide
 // @namespace    http://tampermonkey.net/
-// @version      2026.05.15
+// @version      2026.12.25
 // @description  try to take over the world!
 // @author       WayneFerdon
 // @downloadURL https://github.com/WayneFerdon/Bangumi.tvImprovement/raw/refs/heads/main/BGMautoloadallandhide.user.js
@@ -45,7 +45,6 @@ function checkLoadingDone(){
 
 function aotuLoadAll(){
   const btns = gE('.section>a,#columnSubjectBrowserA>a','all');
-  console.log(btns)
   if(btns.length) {
     btns[1].click();
     return;
